@@ -11,8 +11,8 @@ import tkinter.filedialog as filedialog
 file: str = filedialog.askopenfilename()
 # file: str = 'VON - HFI1-test1-0,209g.xls'
 
-# Dry weight of the sample in grams
-dry_weight: float = 0.346
+# Dry weight of the sample in grams, (weight from scale)
+dry_weight: float = 0.479
 # dry_weight: float = 0.209
 
 # The VSA weighing differs a bit from the actual weight. Provide here an offset between the weights.
@@ -134,8 +134,38 @@ if __name__ == '__main__':
     exclude = (1, 2)
     # layout = {2: {'Adsorption': {'c': 'red', 'marker': '*', 'mec': 'black'},
     #               'Desorption': {'c': 'tab:blue', 'marker': '*', 'mec': 'black'}}}
-    exclude = (1,)
-    VSA_plot(cycles, exclude=exclude) #, exclude=exclude, layout=layout)
+    exclude = (3)
+    # VSA_plot(cycles, exclude=exclude) #, exclude=exclude, layout=layout)
+
+    selected_data_ad, selected_data_de = cycles[2]['Adsorption'].copy().drop(index=297), cycles[2]['Desorption'].copy()
+
+    selected_data_ad['Time'] = (selected_data_ad['Date/Time'] - selected_data_ad['Date/Time'].min()).dt.total_seconds() / 3600
+    selected_data_de['Time'] = (selected_data_de['Date/Time'] - selected_data_de['Date/Time'].min()).dt.total_seconds() / 3600
+
+    fig, (axRH, axU) = plt.subplots(nrows=2)
+    axRH.scatter(selected_data_ad['Time'], selected_data_ad['Water\nActivity'], color='black', s=4)
+    axU.scatter(selected_data_ad['Time'], selected_data_ad['Moisture\nContent'], color='black', s=4)
+    for ax in fig.get_axes():
+        ax.grid(alpha=0.5)
+        ax.label_outer(remove_inner_ticks=True)
+    axRH.set_ylabel('Relativ luftfugtighed [-]')
+    axU.set_ylabel('vandindhold [kg/kg]')
+    fig.supxlabel('Tid [Timer]')
+    fig.suptitle('Adsorption - Træfiberplade')
+    plt.show()
+
+    fig, (axRH, axU) = plt.subplots(nrows=2)
+    axRH.scatter(selected_data_de['Time'], selected_data_de['Water\nActivity'], color='black', s=4)
+    axU.scatter(selected_data_de['Time'], selected_data_de['Moisture\nContent'], color='black', s=4)
+    for ax in fig.get_axes():
+        ax.grid(alpha=0.5)
+        ax.label_outer(remove_inner_ticks=True)
+    axRH.set_ylabel('Relativ luftfugtighed [-]')
+    axU.set_ylabel('vandindhold [kg/kg]')
+    fig.supxlabel('Tid [Timer]')
+    fig.suptitle('Desorption - Træfiberplade')
+    plt.show()
+
 
     ad = []
     de = []
@@ -185,8 +215,8 @@ if __name__ == '__main__':
     ax.set_xlabel('Relative humidity [-]')
     ax.set_ylabel('Moisture content [g/kg]')
 
-    fig.suptitle('Woodfiber insulation')
-    fig.savefig(r'C:\Users\AC03LH\OneDrive - Aalborg Universitet\Skrivebord\Woodfiber_isolering.png')
+    fig.suptitle('Woodfiber pyroresits')
+    fig.savefig(r'C:\Users\AC03LH\OneDrive - Aalborg Universitet\Skrivebord\Woodfiber_pyroresits.png')
     plt.show()
 
-final.to_excel(r'C:\Users\AC03LH\OneDrive - Aalborg Universitet\Skrivebord\Woodfiber_isolering.xlsx')
+final.to_excel(r'C:\Users\AC03LH\OneDrive - Aalborg Universitet\Skrivebord\Woodfiber_pyroresits.xlsx')
